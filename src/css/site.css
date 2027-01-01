@@ -142,7 +142,7 @@ button.mwp-css-nav_summary {
     z-index: 1;
     visibility: hidden;
   }
-  :popover-open > [data-mwp-close] {
+  :is(:popover-open, [data-mwp-open]) > [data-mwp-close] {
     visibility: visible;
   }
   button > [data-mwp-icon] > [data-mwp-line] {
@@ -159,13 +159,13 @@ button.mwp-css-nav_summary {
   [data-mwp-menu][open] button [data-mwp-line]:nth-child(3) {
     transform: translateY(-5px) rotate(-45deg);
   }
-  :popover-open > [data-mwp-close] [data-mwp-line]:nth-child(1) {
+  :is(:popover-open, [data-mwp-open]) > [data-mwp-close] [data-mwp-line]:nth-child(1) {
     transform: translateY(5px) rotate(45deg);
   }
-  :popover-open > [data-mwp-close] [data-mwp-line]:nth-child(2) {
+  :is(:popover-open, [data-mwp-open]) > [data-mwp-close] [data-mwp-line]:nth-child(2) {
     opacity: 0;
   }
-  :popover-open > [data-mwp-close] [data-mwp-line]:nth-child(3) {
+  :is(:popover-open, [data-mwp-open]) > [data-mwp-close] [data-mwp-line]:nth-child(3) {
     transform: translateY(-5px) rotate(-45deg);
   }
 
@@ -200,7 +200,7 @@ button.mwp-css-nav_summary {
     pointer-events: none;
     transform: translateY(100%);
   }
-  [data-mwp-panel][popover]:popover-open {
+  [data-mwp-panel][popover]:is(:popover-open, [data-mwp-open]) {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
@@ -257,7 +257,7 @@ button.mwp-css-nav_summary {
       opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
       transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  [data-mwp-panel]:popover-open [data-mwp-item] {
+  [data-mwp-panel]:is(:popover-open, [data-mwp-open]) [data-mwp-item] {
     opacity: 1;
     transform: none;
     transition:
@@ -283,30 +283,42 @@ button.mwp-css-nav_summary {
     height: 3rem;
   }
 }
-/* Browsers without popovers (Safari before 17): no burger, and the links show under the logo */
+/* Browsers without popovers (Safari 16, Chrome 113, Firefox 124 and older): menu.js opens the same menu itself and marks the header
+   data-mwp-fallback. Nothing lifts the panel above the burger there, so the burger steps aside for the close button. */
+[data-mwp-fallback][data-state='open'] [data-mwp-menu] {
+  visibility: hidden;
+}
+/* Without that script either: no burger, and the links show under the logo */
 @supports not selector(:popover-open) {
   @media screen and (max-width: 991px) {
-    .mwp-css-nav_inner:has([data-mwp-panel][popover]) {
+    [data-mwp-navbar]:not([data-mwp-fallback]) .mwp-css-nav_inner {
       flex-wrap: wrap;
     }
-    button.mwp-css-nav_summary {
+    [data-mwp-navbar]:not([data-mwp-fallback]) button.mwp-css-nav_summary {
       display: none;
     }
-    [data-mwp-panel][popover],
-    [popover] [data-mwp-item] {
+    [data-mwp-navbar]:not([data-mwp-fallback]) [data-mwp-panel][popover] {
       position: static;
-      width: auto;
+      display: block;
+      width: 100%;
       height: auto;
+      padding: 0.5rem 1rem;
+      border-radius: 1rem;
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
       transform: none;
     }
-    [data-mwp-panel][popover] {
-      padding: 1rem;
+    [data-mwp-navbar]:not([data-mwp-fallback]) [data-mwp-links] {
+      gap: 0;
     }
-    [popover] [data-mwp-links] > a {
+    [data-mwp-navbar]:not([data-mwp-fallback]) [data-mwp-links] > a {
       font-size: 1rem;
+      opacity: 1;
+      transform: none;
+    }
+    [data-mwp-navbar]:not([data-mwp-fallback]) [data-mwp-secondary] {
+      display: none;
     }
   }
 }
