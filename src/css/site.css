@@ -89,3 +89,232 @@ main:focus {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* SmashBurger menu. From 992px up the panel is the row of links, styled by its classes in Webflow. Below that it is a full-screen menu:
+   a native popover, opened by the burger. src/js/menu.js puts the close button over the burger. */
+[data-mwp-navbar] {
+  isolation: isolate;
+  z-index: 100;
+}
+button.mwp-css-nav_summary {
+  margin: 0;
+  font: inherit;
+}
+@media screen and (min-width: 992px) {
+  /* undo the browser's own popover box */
+  [data-mwp-panel][popover] {
+    position: static;
+    inset: auto;
+    width: auto;
+    height: auto;
+    margin: 0;
+    border: 0;
+    color: inherit;
+    overflow: visible;
+  }
+  button.mwp-css-nav_summary {
+    display: none;
+  }
+}
+@media screen and (max-width: 991px) {
+  /* the burger, and the button that lies over it while the menu is open */
+  button.mwp-css-nav_summary {
+    box-sizing: border-box;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 999px;
+    transition: background-color 180ms ease-in-out;
+  }
+  [data-mwp-menu] {
+    z-index: 4; /* above the panel as it leaves */
+  }
+  [data-mwp-menu][open] button,
+  [data-mwp-close] {
+    border: 1px solid rgb(255 255 255 / 0.3);
+    background-color: var(--_colour---dark-plum);
+    color: #fff;
+  }
+  [data-mwp-close] {
+    position: fixed;
+    top: 1.5rem;
+    right: 1.5rem;
+    z-index: 1;
+    visibility: hidden;
+  }
+  :popover-open > [data-mwp-close] {
+    visibility: visible;
+  }
+  button > [data-mwp-icon] > [data-mwp-line] {
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-mwp-menu][open] button [data-mwp-line]:nth-child(1) {
+    transform: translateY(5px) rotate(45deg);
+  }
+  [data-mwp-menu][open] button [data-mwp-line]:nth-child(2) {
+    opacity: 0;
+  }
+  [data-mwp-menu][open] button [data-mwp-line]:nth-child(3) {
+    transform: translateY(-5px) rotate(-45deg);
+  }
+  :popover-open > [data-mwp-close] [data-mwp-line]:nth-child(1) {
+    transform: translateY(5px) rotate(45deg);
+  }
+  :popover-open > [data-mwp-close] [data-mwp-line]:nth-child(2) {
+    opacity: 0;
+  }
+  :popover-open > [data-mwp-close] [data-mwp-line]:nth-child(3) {
+    transform: translateY(-5px) rotate(-45deg);
+  }
+
+  /* The panel: fades in, slides down and fades out. The way out is tied to data-state="closing" (menu.js), so that turning a tablet
+     from landscape to portrait doesn't play it. */
+  [data-mwp-panel][popover] {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: clamp(5rem, 8vw, 8rem) clamp(1rem, 6vw, 5rem);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-content: center;
+    justify-items: center;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: 0;
+    background: var(--_colour---plum);
+    box-shadow: none;
+    backdrop-filter: none;
+    color: #fff;
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(100%);
+  }
+  [data-mwp-panel][popover]:popover-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition:
+      opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0s,
+      visibility 0s;
+  }
+  [data-state='closing'] [data-mwp-panel][popover] {
+    transition:
+      opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s 220ms;
+  }
+  [data-mwp-panel][popover]::backdrop {
+    background: none;
+  }
+  html:has([data-mwp-panel]:popover-open) {
+    overflow: hidden;
+  }
+
+  /* the links: large and centred, fading up one after another */
+  [popover] [data-mwp-primary],
+  [popover] [data-mwp-links] {
+    display: grid;
+    gap: 0.5rem;
+    align-items: stretch;
+    min-width: 0;
+  }
+  [popover] [data-mwp-links] {
+    justify-items: center;
+  }
+  [popover] [data-mwp-links] > a {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.5rem 0;
+    color: inherit;
+    font-size: clamp(1.5rem, 4vw, 3.5rem);
+    line-height: 1.1;
+  }
+  [popover] [data-mwp-secondary] {
+    display: grid;
+    padding-top: 17px;
+  }
+  [popover] [data-mwp-item] {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  [data-state='closing'] [popover] [data-mwp-item] {
+    transition:
+      opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-mwp-panel]:popover-open [data-mwp-item] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 280ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 40ms),
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 40ms);
+  }
+  [data-mwp-item]:nth-child(2) {
+    --i: 1;
+  }
+  [data-mwp-item]:nth-child(3) {
+    --i: 2;
+  }
+  [data-mwp-item]:nth-child(4) {
+    --i: 3;
+  }
+  [data-mwp-item]:nth-child(5) {
+    --i: 4;
+  }
+}
+@media screen and (max-width: 479px) {
+  button.mwp-css-nav_summary {
+    width: 3rem;
+    height: 3rem;
+  }
+}
+/* Browsers without popovers (Safari before 17): no burger, and the links show under the logo */
+@supports not selector(:popover-open) {
+  @media screen and (max-width: 991px) {
+    .mwp-css-nav_inner:has([data-mwp-panel][popover]) {
+      flex-wrap: wrap;
+    }
+    button.mwp-css-nav_summary {
+      display: none;
+    }
+    [data-mwp-panel][popover],
+    [popover] [data-mwp-item] {
+      position: static;
+      width: auto;
+      height: auto;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: none;
+    }
+    [data-mwp-panel][popover] {
+      padding: 1rem;
+    }
+    [popover] [data-mwp-links] > a {
+      font-size: 1rem;
+    }
+  }
+}
+/* the cookie banner stays above the open menu */
+#cc-banner[popover] {
+  top: auto;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
